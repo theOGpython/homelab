@@ -66,6 +66,7 @@ services:
       - --storage.tsdb.retention.time=${PROM_RETENTION:-2y}
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/ha-token:/etc/prometheus/ha-token:ro   # gitignored; create before starting
       - prometheus-data:/prometheus      # named volume: avoids permission issues
     ports:
       - 9090:9090                        # LAN access for debugging
@@ -119,6 +120,37 @@ services:
   # Uptime Kuma: checks every service each minute, alerts on Telegram,
   # at https://status.<tailnet>.ts.net
   # ---------------------------------------------------------------------------
+  # ---- Public solar dashboard (Tailscale Funnel → filter → Grafana public dashboard) ----
+  solar-proxy:
+    image: caddy:2.10-alpine
+    container_name: solar-proxy
+    environment:
+      PUBLIC_DASHBOARD_TOKEN: ${PUBLIC_DASHBOARD_TOKEN:-}
+    volumes:
+      - ./solar-public/Caddyfile:/etc/caddy/Caddyfile:ro
+    restart: unless-stopped
+
+  ts-solar:
+    image: tailscale/tailscale:stable
+    hostname: solar
+    container_name: ts-solar
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: solar
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ${CONFIG_ROOT}/tailscale/solar:/var/lib/tailscale
+      - ./tailscale/solar.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    depends_on:
+      - solar-proxy
+    restart: unless-stopped
+
   ts-status:
     image: tailscale/tailscale:stable
     hostname: status
