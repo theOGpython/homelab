@@ -226,6 +226,10 @@
               query: odu_download_rate_bytes * 8
               format:
                 type: bits
+            - label: Devices
+              query: max(homeassistant_router_clients)
+              format:
+                type: number
     - Epilykos:
         icon: mdi-lightning-bolt-circle
         href: https://energy.tailc33d1b.ts.net
