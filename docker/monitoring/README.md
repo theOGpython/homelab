@@ -55,6 +55,19 @@ Checks each service every 60 seconds and sends Telegram alerts on down/up. Monit
 
 **Limitation:** Kuma runs on the same server it watches. If the whole server or container 201 goes down, it can't alert. An external heartbeat (e.g. healthchecks.io free tier, pinged by a cron job) covers that case.
 
+## Connected devices (AX3S via Home Assistant)
+
+Home Assistant's **Huawei Mesh Router** integration (HACS) reads the AX3S. Two feeds reach Prometheus:
+
+- `homeassistant` job: HA's own `/api/prometheus` feed: device count (`homeassistant_router_clients`)
+  and one `homeassistant_device_tracker_state` per device (1 = online, 0 = away).
+- `router-devices` job: `router-devices-exporter` reads each device tracker's speed attributes from
+  HA's REST API (HA's feed doesn't export them): `homelab_device_download_bytes_per_second`,
+  `homelab_device_upload_bytes_per_second`, `homelab_device_rssi_dbm`, labelled by device name.
+
+Both use the long-lived HA token in `prometheus/ha-token` (gitignored, `chmod 644`, one line).
+Shown on the **Home Internet** dashboard: online now, peak today, who was online, speed per device.
+
 ## Felicity inverter (local)
 
 `felicity-exporter` reads the inverter every 15 s through its WiFi dongle's **local** TCP/JSON

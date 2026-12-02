@@ -20,3 +20,9 @@ scrape_configs:
       credentials_file: /etc/prometheus/ha-token     # long-lived HA token, kept only on the server
     static_configs:
       - targets: ["192.168.3.202:80"]                 # Home Assistant listens on port 80
+
+  # Per-device download/upload speeds (read from Home Assistant's AX3S device trackers)
+  - job_name: router-devices
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["router-devices-exporter:9879"]
