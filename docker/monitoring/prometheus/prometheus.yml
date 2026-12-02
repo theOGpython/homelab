@@ -11,3 +11,12 @@ scrape_configs:
     scrape_interval: 15s
     static_configs:
       - targets: ["felicity-exporter:9878"]
+
+  # Home Assistant's Prometheus feed (connected devices from the AX3S via Huawei Mesh Router)
+  - job_name: homeassistant
+    scrape_interval: 60s
+    metrics_path: /api/prometheus
+    authorization:
+      credentials_file: /etc/prometheus/ha-token     # long-lived HA token, kept only on the server
+    static_configs:
+      - targets: ["192.168.3.202:80"]                 # Home Assistant listens on port 80
