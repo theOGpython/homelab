@@ -385,17 +385,14 @@
         href: http://192.168.3.200:61208
         description: Proxmox host stats
         siteMonitor: http://192.168.3.200:61208
-        widgets:
-          - type: glances
-            url: http://192.168.3.200:61208
-            version: 4
-            metric: info                       # CPU, RAM, swap
-            chart: false
-          - type: glances
-            url: http://192.168.3.200:61208
-            version: 4
-            metric: sensor:Package id 0        # CPU temperature
-            chart: false
+        # One Glances widget per card (they overlap otherwise). CPU, RAM and temperature are
+        # already in the top bar, so this shows the host's network traffic as a chart.
+        widget:
+          type: glances
+          url: http://192.168.3.200:61208
+          version: 4
+          metric: network:vmbr0              # Proxmox bridge: everything in/out of the server
+          pointsLimit: 30
     - Prometheus:
         icon: si-prometheus-#E6522C
         href: http://192.168.3.201:9090
