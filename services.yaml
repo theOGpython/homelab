@@ -1,0 +1,403 @@
+# Homepage services. Links use Tailscale addresses (work anywhere); widgets and
+# status checks talk to services over the LAN. Keys come from homepage.secret.
+
+- Media calendar:
+    - Coming up:
+        icon: mdi-calendar-star
+        description: Your calendar, new episodes, movies and albums
+        widget:
+          type: calendar
+          view: agenda                 # a list of upcoming releases (monthly = month grid)
+          previousDays: 0
+          firstDayInWeek: monday
+          maxEvents: 8
+          showTime: true
+          timezone: Africa/Lagos
+          integrations:
+            - type: sonarr
+              service_group: Downloads
+              service_name: Sonarr
+              color: teal
+              baseUrl: https://arr.tailc33d1b.ts.net:8989
+            - type: radarr
+              service_group: Downloads
+              service_name: Radarr
+              color: amber
+              baseUrl: https://arr.tailc33d1b.ts.net:7878
+            - type: lidarr
+              service_group: Downloads
+              service_name: Lidarr
+              color: green
+              baseUrl: https://arr.tailc33d1b.ts.net:8686
+            # Your Google Calendar: Google Calendar → Settings → (your calendar) →
+            # "Secret address in iCal format" → HOMEPAGE_VAR_GCAL_ICS in homepage.secret
+            - type: ical
+              url: "{{HOMEPAGE_VAR_GCAL_ICS}}"
+              name: Google
+              color: blue
+              params:
+                showName: true         # shows "Google" next to your own events
+
+- Watch & Listen:
+    - Jellyfin:
+        icon: jellyfin.svg
+        href: https://jellyfin.tailc33d1b.ts.net
+        description: Movies & TV
+        siteMonitor: http://192.168.3.201:8096
+        widget:
+          type: jellyfin
+          url: http://192.168.3.201:8096
+          key: "{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+          version: 2
+          enableBlocks: true
+          enableNowPlaying: true
+    - Seerr:
+        icon: jellyseerr.svg
+        href: https://requests.tailc33d1b.ts.net
+        description: Request movies & shows
+        siteMonitor: http://192.168.3.201:5055
+        widget:
+          type: seerr
+          url: http://192.168.3.201:5055
+          key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
+    - Audiobookshelf:
+        icon: audiobookshelf.svg
+        href: https://books.tailc33d1b.ts.net
+        description: Audiobooks & podcasts
+        siteMonitor: http://192.168.3.201:13378
+        widget:
+          type: audiobookshelf
+          fields: ["books", "booksDuration"]
+          url: http://192.168.3.201:13378
+          key: "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}"
+    - Navidrome:
+        icon: navidrome.svg
+        href: https://music.tailc33d1b.ts.net
+        description: Music library
+        siteMonitor: http://192.168.3.201:4533
+    - Octo:
+        icon: mdi-music-circle
+        href: https://octo.tailc33d1b.ts.net/admin
+        description: Music discovery (point apps at Octo)
+        siteMonitor: http://192.168.3.201:5274/admin
+
+- Library:
+    - Immich:
+        icon: si-immich-#4250AF
+        href: https://photos.tailc33d1b.ts.net
+        description: Photos
+        siteMonitor: http://192.168.3.201:2283
+        widget:
+          type: immich
+          url: http://192.168.3.201:2283
+          key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
+          version: 2
+    - Nextcloud:
+        icon: nextcloud.svg
+        href: https://cloud.tailc33d1b.ts.net
+        description: Files, calendar & contacts
+        siteMonitor: http://192.168.3.201:8091/status.php
+        widget:
+          type: nextcloud
+          url: http://192.168.3.201:8091
+          key: "{{HOMEPAGE_VAR_NEXTCLOUD_TOKEN}}"     # serverinfo token (NC-Token), set with occ
+    - Ebooks:
+        icon: calibre-web.svg
+        href: https://ebooks.tailc33d1b.ts.net
+        description: Calibre-Web Automated
+        siteMonitor: http://192.168.3.201:8083
+        widget:
+          type: calibreweb
+          url: http://192.168.3.201:8083
+          username: "{{HOMEPAGE_VAR_CALIBRE_USER}}"
+          password: "{{HOMEPAGE_VAR_CALIBRE_PASS}}"
+    - Files:
+        icon: filebrowser.svg
+        href: https://files.tailc33d1b.ts.net
+        description: Upload to the media library
+        siteMonitor: http://192.168.3.201:8099
+        # FileBrowser Quantum API token (Settings → API Tokens) → HOMEPAGE_VAR_FILEBROWSER_TOKEN
+        widget:
+          type: customapi
+          url: http://192.168.3.201:8099/api/settings/sources
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_FILEBROWSER_TOKEN}}"
+          refreshInterval: 600000              # every 10 min (it reads the file index)
+          mappings:
+            - field: Media.numFiles
+              label: Files
+              format: number
+            - field: Media.used
+              label: Library
+              format: bytes
+            - field: Media.total
+              label: Disk
+              format: bytes
+    - PDF Tools:
+        icon: stirling-pdf.svg
+        href: https://pdf.tailc33d1b.ts.net
+        description: Stirling PDF
+        siteMonitor: http://192.168.3.201:8095
+        # Stirling API key (Account settings → API key) → HOMEPAGE_VAR_STIRLING_KEY. Counts reset when it restarts.
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:8095/api/v1/info/requests
+            headers:
+              X-API-KEY: "{{HOMEPAGE_VAR_STIRLING_KEY}}"
+            refreshInterval: 300000
+            mappings:
+              - label: Jobs done
+                format: number
+          - type: customapi
+            url: http://192.168.3.201:8095/api/v1/info/status
+            headers:
+              X-API-KEY: "{{HOMEPAGE_VAR_STIRLING_KEY}}"
+            refreshInterval: 3600000
+            mappings:
+              - field: version
+                label: Version
+    - Linkwarden:
+        icon: linkwarden.svg
+        href: https://links.tailc33d1b.ts.net
+        description: Archived bookmarks
+        siteMonitor: http://192.168.3.201:3030
+        widget:
+          type: linkwarden
+          url: http://192.168.3.201:3030
+          key: "{{HOMEPAGE_VAR_LINKWARDEN_KEY}}"
+    - Syncthing:
+        icon: syncthing.svg
+        href: https://sync.tailc33d1b.ts.net
+        description: Folder sync between devices
+        siteMonitor: http://192.168.3.201:8384/rest/noauth/health
+        widget:
+          type: syncthing
+          url: http://192.168.3.201:8384
+          key: "{{HOMEPAGE_VAR_SYNCTHING_KEY}}"          # Syncthing → Actions → Settings → API Key
+    - Drawing Club:
+        icon: mdi-palette
+        href: https://draw.tailc33d1b.ts.net
+        description: Animals & everyday things
+        siteMonitor: http://192.168.3.201:8097/healthz
+
+- Downloads:
+    - Sonarr:
+        icon: sonarr.svg
+        href: https://arr.tailc33d1b.ts.net:8989
+        widget:
+          type: sonarr
+          fields: ["wanted", "queued"]
+          url: http://192.168.3.201:8989
+          key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
+    - Radarr:
+        icon: radarr.svg
+        href: https://arr.tailc33d1b.ts.net:7878
+        widget:
+          type: radarr
+          fields: ["missing", "queued"]
+          url: http://192.168.3.201:7878
+          key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
+    - Lidarr:
+        icon: lidarr.svg
+        href: https://arr.tailc33d1b.ts.net:8686
+        widget:
+          type: lidarr
+          url: http://192.168.3.201:8686
+          key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
+    - LazyLibrarian:
+        icon: mdi-book-open-page-variant-#9B7BD4
+        href: https://arr.tailc33d1b.ts.net:5299
+        description: Audiobooks & ebooks
+        siteMonitor: http://192.168.3.201:5299
+        # LazyLibrarian API key (Config → Interface → API) → HOMEPAGE_VAR_LAZYLIBRARIAN_KEY
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:5299/api?cmd=getWanted&apikey={{HOMEPAGE_VAR_LAZYLIBRARIAN_KEY}}
+            refreshInterval: 300000
+            mappings:
+              - label: Wanted
+                format: size
+          - type: customapi
+            url: http://192.168.3.201:5299/api?cmd=getSnatched&apikey={{HOMEPAGE_VAR_LAZYLIBRARIAN_KEY}}
+            refreshInterval: 300000
+            mappings:
+              - label: Downloading
+                format: size
+    - ReadMeABook:
+        icon: mdi-headphones
+        href: https://audiobooks.tailc33d1b.ts.net
+        description: Request audiobooks
+        siteMonitor: http://192.168.3.201:3050/api/health
+    - Prowlarr:
+        icon: prowlarr.svg
+        href: https://arr.tailc33d1b.ts.net:9696
+        widget:
+          type: prowlarr
+          fields: ["numberOfGrabs", "numberOfFailQueries"]
+          url: http://192.168.3.201:9696
+          key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
+    - qBittorrent:
+        icon: qbittorrent.svg
+        href: https://arr.tailc33d1b.ts.net:8080
+        widget:
+          type: qbittorrent
+          fields: ["download", "upload", "leech"]
+          url: http://192.168.3.201:8080
+          username: "{{HOMEPAGE_VAR_QBIT_USER}}"
+          password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
+    - Bazarr:
+        icon: bazarr.svg
+        href: https://arr.tailc33d1b.ts.net:6767
+        widget:
+          type: bazarr
+          url: http://192.168.3.201:6767
+          key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
+
+- Home & Internet:
+    - Home Internet:
+        icon: grafana.svg
+        href: https://grafana.tailc33d1b.ts.net
+        description: Airtel ODU usage
+        widget:
+          type: prometheusmetric
+          url: http://192.168.3.201:9090
+          refreshInterval: 60000
+          metrics:
+            - label: Used today
+              query: odu_day_used_bytes
+              format:
+                type: bytes
+            - label: Billing period
+              query: odu_month_download_bytes + odu_month_upload_bytes
+              format:
+                type: bytes
+            - label: Download now
+              query: odu_download_rate_bytes * 8
+              format:
+                type: bits
+            - label: Devices
+              query: max(homeassistant_router_clients)
+              format:
+                type: number
+    - Epilykos:
+        icon: mdi-lightning-bolt-circle
+        href: https://energy.tailc33d1b.ts.net
+        description: Live solar & battery dashboard
+        siteMonitor: http://192.168.3.201:3040/healthz
+    - Home Power:
+        icon: mdi-solar-power-variant
+        href: https://grafana.tailc33d1b.ts.net/d/home-power
+        description: Felicity inverter
+        widget:
+          type: prometheusmetric
+          url: http://192.168.3.201:9090
+          refreshInterval: 30000
+          metrics:
+            - label: Battery
+              query: felicity_battery_soc_percent
+              format:
+                type: percent
+            - label: Solar
+              query: felicity_pv_power_watts
+              format:
+                type: number
+                suffix: " W"
+            - label: Load
+              query: felicity_load_power_watts
+              format:
+                type: number
+                suffix: " W"
+            - label: Grid
+              query: felicity_grid_voltage_volts
+              format:
+                type: number
+                suffix: " V"
+    - Home Assistant:
+        icon: si-homeassistant-#18BCF2
+        href: http://192.168.3.202
+        siteMonitor: http://192.168.3.202
+        widget:
+          type: homeassistant
+          url: http://192.168.3.202
+          key: "{{HOMEPAGE_VAR_HASS_TOKEN}}"
+    - n8n:
+        icon: n8n.svg
+        href: https://n8n.tailc33d1b.ts.net
+        description: Automations
+        siteMonitor: http://192.168.3.201:5678
+        # n8n's API (n8n → Settings → n8n API → Create an API key) → HOMEPAGE_VAR_N8N_KEY in homepage.secret
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:5678/api/v1/workflows?active=true&limit=250
+            headers:
+              X-N8N-API-KEY: "{{HOMEPAGE_VAR_N8N_KEY}}"
+            refreshInterval: 300000          # every 5 min
+            mappings:
+              - field: data
+                label: Active workflows
+                format: size
+          - type: customapi
+            url: http://192.168.3.201:5678/api/v1/executions?status=error&limit=250
+            headers:
+              X-N8N-API-KEY: "{{HOMEPAGE_VAR_N8N_KEY}}"
+            refreshInterval: 60000
+            mappings:
+              - field: data
+                label: Failed (14 days)      # n8n keeps run history for 14 days
+                format: size
+    - Map:
+        icon: mdi-map-marker-radius
+        href: https://map.tailc33d1b.ts.net
+        description: Location history (Dawarich)
+        siteMonitor: http://192.168.3.201:3020/api/v1/health
+
+- System:
+    - Proxmox:
+        icon: proxmox.svg
+        href: https://192.168.3.200:8006
+        widget:
+          type: proxmox
+          url: https://192.168.3.200:8006
+          username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
+          password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
+          node: pve
+    - Beszel:
+        icon: beszel.svg
+        href: https://beszel.tailc33d1b.ts.net
+        description: Server & Docker monitoring
+        siteMonitor: http://192.168.3.201:8090
+        widget:
+          type: beszel
+          url: http://192.168.3.201:8090
+          username: "{{HOMEPAGE_VAR_BESZEL_USER}}"      # must be a PocketBase SUPERUSER (Homepage logs in via _superusers)
+          password: "{{HOMEPAGE_VAR_BESZEL_PASS}}"
+          version: 2
+    - Uptime Kuma:
+        icon: uptime-kuma.svg
+        href: https://status.tailc33d1b.ts.net
+        widget:
+          type: uptimekuma
+          fields: ["up", "down", "uptime"]
+          url: http://192.168.3.201:3001
+          slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
+    - Glances:
+        icon: glances.svg
+        href: http://192.168.3.200:61208
+        description: Proxmox host stats
+        siteMonitor: http://192.168.3.200:61208
+        # One Glances widget per card (they overlap otherwise). CPU, RAM and temperature are
+        # already in the top bar, so this shows the host's network traffic as a chart.
+        widget:
+          type: glances
+          url: http://192.168.3.200:61208
+          version: 4
+          metric: network:vmbr0              # Proxmox bridge: everything in/out of the server
+          pointsLimit: 30
+    - Prometheus:
+        icon: si-prometheus-#E6522C
+        href: http://192.168.3.201:9090
+        description: Metrics database
+        siteMonitor: http://192.168.3.201:9090/-/healthy
+        widget:
+          type: prometheus
+          url: http://192.168.3.201:9090         # scrape targets up / down / total
