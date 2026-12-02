@@ -1,0 +1,57 @@
+{
+  "name": "Storage alerts (pool + CT 201 disk)",
+  "nodes": [
+    {
+      "id": "3ea8007c-e52a-4703-a19e-3c20de7cf18c",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "8dcf7dc7-bfb8-4b94-b245-136bccc147aa",
+      "name": "Check storage",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const TOKEN = $env.HOMELAB_TELEGRAM_BOT_TOKEN, CHAT = String($env.HOMELAB_TELEGRAM_CHAT_ID || '');\nconst LAN = 'http://192.168.3.201', PVE = 'https://192.168.3.200:8006';\nconst helpers = this.helpers;\nconst s = $getWorkflowStaticData('global');\nconst say = (text) => helpers.httpRequest({ method: 'POST', url: `https://api.telegram.org/bot${TOKEN}/sendMessage`, body: { chat_id: CHAT, text, disable_web_page_preview: true }, json: true, timeout: 15000 });\nconst get = (url, opts = {}) => helpers.httpRequest({ url, json: true, timeout: 20000, ...opts });\nconst safe = async (fn) => { try { return await fn(); } catch (e) { return null; } };\nconst lagosNow = () => new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Lagos' }));\nconst pad = (n) => String(n).padStart(2, '0');\nconst ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;\nconst hm = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m % 60} min`; };\nconst prom = async (expr) => { const r = await get(`${LAN}:9090/api/v1/query`, { qs: { query: expr } }); const v = r?.data?.result?.[0]?.value?.[1]; return v === undefined ? null : Number(v); };\nconst pveGet = (path) => get(`${PVE}/api2/json${path}`, { headers: { Authorization: `PVEAPIToken=${$env.HOMEPAGE_VAR_PROXMOX_TOKEN_ID}=${$env.HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}` }, skipSslCertificateValidation: true }).then(r => r.data);\nconst ghHeaders = (extra = {}) => ({ Authorization: `Bearer ${$env.HOMELAB_GITHUB_TOKEN || ''}`, Accept: 'application/vnd.github+json', 'User-Agent': 'homelab-n8n', ...extra });\nconst gh = (path, opts = {}) => { const { headers, ...rest } = opts; return helpers.httpRequest({ url: `https://api.github.com${path}`, json: true, timeout: 20000, headers: ghHeaders(headers), ...rest }); };\nconst REPO = $env.HOMELAB_GITHUB_REPO || 'theOGpython/homelab';\n\n// Storage alerts (replaces Pulse's): Proxmox thin pool and CT 201's system disk, at 85 / 90 / 95 %.\n// Alerts once per level; re-arms when usage drops a few points below it.\nconst LEVELS = [95, 90, 85];\nconst icon = (lvl) => lvl >= 95 ? '\ud83d\udea8' : lvl >= 90 ? '\ud83d\udd34' : '\ud83d\udfe0';\nconst [pool, ct] = await Promise.all([pveGet('/nodes/pve/storage/local-lvm/status'), pveGet('/nodes/pve/lxc/201/status/current')]);\nconst checks = [\n  { key: 'pool', name: 'Storage pool (local-lvm)', pct: pool.used / pool.total * 100, gb: [pool.used, pool.total],\n    tip: 'Delete watched media with /delete (it frees the space and trims), or run /trim.' },\n  { key: 'disk', name: \"Container 201's system disk\", pct: ct.disk / ct.maxdisk * 100, gb: [ct.disk, ct.maxdisk],\n    tip: 'Clean up with: docker image prune -a -f  (in container 201).' },\n];\ns.levels = s.levels || {};\nfor (const c of checks) {\n  const hit = LEVELS.find(l => c.pct >= l) || 0, last = s.levels[c.key] || 0;\n  if (hit > last) {\n    await say(`${icon(hit)} ${c.name} is at ${c.pct.toFixed(0)}% (${(c.gb[0] / 1e9).toFixed(0)} of ${(c.gb[1] / 1e9).toFixed(0)} GB).\\n${c.tip}`);\n    s.levels[c.key] = hit;\n  } else if (hit < last && c.pct < last - 3) {\n    if (hit === 0) await say(`\u2705 ${c.name} is back down to ${c.pct.toFixed(0)}%.`);\n    s.levels[c.key] = hit;\n  }\n}\nreturn [];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Check storage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Lagos",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}
