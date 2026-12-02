@@ -116,11 +116,46 @@
         href: https://files.tailc33d1b.ts.net
         description: Upload to the media library
         siteMonitor: http://192.168.3.201:8099
+        # FileBrowser Quantum API token (Settings → API Tokens) → HOMEPAGE_VAR_FILEBROWSER_TOKEN
+        widget:
+          type: customapi
+          url: http://192.168.3.201:8099/api/settings/sources
+          headers:
+            Authorization: "Bearer {{HOMEPAGE_VAR_FILEBROWSER_TOKEN}}"
+          refreshInterval: 600000              # every 10 min (it reads the file index)
+          mappings:
+            - field: Media.numFiles
+              label: Files
+              format: number
+            - field: Media.used
+              label: Library
+              format: bytes
+            - field: Media.total
+              label: Disk
+              format: bytes
     - PDF Tools:
         icon: stirling-pdf.svg
         href: https://pdf.tailc33d1b.ts.net
         description: Stirling PDF
         siteMonitor: http://192.168.3.201:8095
+        # Stirling API key (Account settings → API key) → HOMEPAGE_VAR_STIRLING_KEY. Counts reset when it restarts.
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:8095/api/v1/info/requests
+            headers:
+              X-API-KEY: "{{HOMEPAGE_VAR_STIRLING_KEY}}"
+            refreshInterval: 300000
+            mappings:
+              - label: Jobs done
+                format: number
+          - type: customapi
+            url: http://192.168.3.201:8095/api/v1/info/status
+            headers:
+              X-API-KEY: "{{HOMEPAGE_VAR_STIRLING_KEY}}"
+            refreshInterval: 3600000
+            mappings:
+              - field: version
+                label: Version
     - Linkwarden:
         icon: linkwarden.svg
         href: https://links.tailc33d1b.ts.net
@@ -174,6 +209,20 @@
         href: https://arr.tailc33d1b.ts.net:5299
         description: Audiobooks & ebooks
         siteMonitor: http://192.168.3.201:5299
+        # LazyLibrarian API key (Config → Interface → API) → HOMEPAGE_VAR_LAZYLIBRARIAN_KEY
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:5299/api?cmd=getWanted&apikey={{HOMEPAGE_VAR_LAZYLIBRARIAN_KEY}}
+            refreshInterval: 300000
+            mappings:
+              - label: Wanted
+                format: size
+          - type: customapi
+            url: http://192.168.3.201:5299/api?cmd=getSnatched&apikey={{HOMEPAGE_VAR_LAZYLIBRARIAN_KEY}}
+            refreshInterval: 300000
+            mappings:
+              - label: Downloading
+                format: size
     - ReadMeABook:
         icon: mdi-headphones
         href: https://audiobooks.tailc33d1b.ts.net
@@ -296,10 +345,6 @@
               - field: data
                 label: Failed (14 days)      # n8n keeps run history for 14 days
                 format: size
-              - field: data.0.startedAt
-                label: Last failure
-                format: relativeDate
-                style: short
     - Map:
         icon: mdi-map-marker-radius
         href: https://map.tailc33d1b.ts.net
@@ -340,8 +385,22 @@
         href: http://192.168.3.200:61208
         description: Proxmox host stats
         siteMonitor: http://192.168.3.200:61208
+        widgets:
+          - type: glances
+            url: http://192.168.3.200:61208
+            version: 4
+            metric: info                       # CPU, RAM, swap
+            chart: false
+          - type: glances
+            url: http://192.168.3.200:61208
+            version: 4
+            metric: sensor:Package id 0        # CPU temperature
+            chart: false
     - Prometheus:
         icon: si-prometheus-#E6522C
         href: http://192.168.3.201:9090
         description: Metrics database
         siteMonitor: http://192.168.3.201:9090/-/healthy
+        widget:
+          type: prometheus
+          url: http://192.168.3.201:9090         # scrape targets up / down / total
