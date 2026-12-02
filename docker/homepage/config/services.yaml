@@ -7,9 +7,10 @@
         description: New episodes, movie releases and albums
         widget:
           type: calendar
-          view: monthly                # or: agenda (a list instead of a month grid)
+          view: agenda                 # a list of upcoming releases (monthly = month grid)
+          previousDays: 0
           firstDayInWeek: monday
-          maxEvents: 10
+          maxEvents: 8
           showTime: true
           timezone: Africa/Lagos
           integrations:
@@ -66,6 +67,7 @@
         siteMonitor: http://192.168.3.201:13378
         widget:
           type: audiobookshelf
+          fields: ["books", "booksDuration"]
           url: http://192.168.3.201:13378
           key: "{{HOMEPAGE_VAR_AUDIOBOOKSHELF_KEY}}"
     - Navidrome:
@@ -81,7 +83,7 @@
 
 - Library:
     - Immich:
-        icon: immich.svg
+        icon: si-immich-#4250AF
         href: https://photos.tailc33d1b.ts.net
         description: Photos
         siteMonitor: http://192.168.3.201:2283
@@ -140,7 +142,7 @@
     - Drawing Club:
         icon: mdi-palette
         href: https://draw.tailc33d1b.ts.net
-        description: Step-by-step animal drawing
+        description: Animals & everyday things
         siteMonitor: http://192.168.3.201:8097/healthz
 
 - Downloads:
@@ -149,6 +151,7 @@
         href: https://arr.tailc33d1b.ts.net:8989
         widget:
           type: sonarr
+          fields: ["wanted", "queued"]
           url: http://192.168.3.201:8989
           key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
     - Radarr:
@@ -156,6 +159,7 @@
         href: https://arr.tailc33d1b.ts.net:7878
         widget:
           type: radarr
+          fields: ["missing", "queued"]
           url: http://192.168.3.201:7878
           key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
     - Lidarr:
@@ -166,7 +170,7 @@
           url: http://192.168.3.201:8686
           key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
     - LazyLibrarian:
-        icon: lazylibrarian.svg
+        icon: mdi-book-open-page-variant-#9B7BD4
         href: https://arr.tailc33d1b.ts.net:5299
         description: Audiobooks & ebooks
         siteMonitor: http://192.168.3.201:5299
@@ -180,6 +184,7 @@
         href: https://arr.tailc33d1b.ts.net:9696
         widget:
           type: prowlarr
+          fields: ["numberOfGrabs", "numberOfFailQueries"]
           url: http://192.168.3.201:9696
           key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
     - qBittorrent:
@@ -187,6 +192,7 @@
         href: https://arr.tailc33d1b.ts.net:8080
         widget:
           type: qbittorrent
+          fields: ["download", "upload", "leech"]
           url: http://192.168.3.201:8080
           username: "{{HOMEPAGE_VAR_QBIT_USER}}"
           password: "{{HOMEPAGE_VAR_QBIT_PASS}}"
@@ -254,7 +260,7 @@
                 type: number
                 suffix: " V"
     - Home Assistant:
-        icon: home-assistant.svg
+        icon: si-homeassistant-#18BCF2
         href: http://192.168.3.202
         siteMonitor: http://192.168.3.202
         widget:
@@ -298,6 +304,7 @@
         href: https://status.tailc33d1b.ts.net
         widget:
           type: uptimekuma
+          fields: ["up", "down", "uptime"]
           url: http://192.168.3.201:3001
           slug: "{{HOMEPAGE_VAR_KUMA_SLUG}}"
     - Glances:
@@ -306,7 +313,7 @@
         description: Proxmox host stats
         siteMonitor: http://192.168.3.200:61208
     - Prometheus:
-        icon: prometheus.svg
+        icon: si-prometheus-#E6522C
         href: http://192.168.3.201:9090
         description: Metrics database
         siteMonitor: http://192.168.3.201:9090/-/healthy

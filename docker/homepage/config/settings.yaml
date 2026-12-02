@@ -3,28 +3,56 @@ theme: dark
 color: slate
 headerStyle: clean
 statusStyle: dot
-# Background image: put the file in docker/homepage/images/, then restart Homepage
+
+# ---- Look ----
+cardStyle: hairline       # thin outlines instead of shadows
+blockStyle: refined       # bolder numbers inside tiles
+font: plexData            # numbers in a monospaced font so they line up
+iconStyle: theme          # mdi-/si- icons match the theme
+useEqualHeights: true     # tiles in a row share one height
+
+# Background image (docker/homepage/images/background.jpg, refreshed daily by scripts/daily-background.sh)
 background:
   image: /images/background.jpg
-  brightness: 50        # darken it so the cards stay readable (0, 50, 75, 100...)
-  saturate: 75
-  opacity: 60           # 0-100: how strongly the image shows through the theme colour
+  opacity: 40             # lower = more of the dark theme colour, so text stays readable
+cardBlur: md              # frosted-glass tiles (can't be combined with background blur/brightness/saturate)
+
+# ---- Behaviour ----
+quicklaunch:              # start typing anywhere on the page to jump to a service
+  searchDescriptions: true
+  provider: duckduckgo
+hideVersion: true
+disableIndexing: true
+
+# ---- Layout: three tabs ----
 layout:
   Media calendar:
+    tab: Media
+    icon: mdi-calendar-star
     style: row
     columns: 1
   Watch & Listen:
-    style: row
-    columns: 3
-  Library:
+    tab: Media
+    icon: mdi-play-circle
     style: row
     columns: 3
   Downloads:
+    tab: Media
+    icon: mdi-download
+    style: row
+    columns: 4
+  Library:
+    tab: Home
+    icon: mdi-bookshelf
     style: row
     columns: 3
   Home & Internet:
+    tab: Home
+    icon: mdi-home-lightning-bolt
     style: row
     columns: 3
   System:
+    tab: System
+    icon: mdi-server
     style: row
     columns: 3
