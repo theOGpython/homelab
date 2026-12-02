@@ -3,6 +3,12 @@ theme: dark
 color: slate
 headerStyle: clean
 statusStyle: dot
+# Background image: put the file in docker/homepage/images/, then restart Homepage
+background:
+  image: /images/background.jpg
+  brightness: 50        # darken it so the cards stay readable (0, 50, 75, 100...)
+  saturate: 75
+  opacity: 60           # 0-100: how strongly the image shows through the theme colour
 layout:
   Media calendar:
     style: row

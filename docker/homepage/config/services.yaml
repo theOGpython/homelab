@@ -290,7 +290,7 @@
         widget:
           type: beszel
           url: http://192.168.3.201:8090
-          username: "{{HOMEPAGE_VAR_BESZEL_USER}}"      # a read-only Beszel user
+          username: "{{HOMEPAGE_VAR_BESZEL_USER}}"      # must be a PocketBase SUPERUSER (Homepage logs in via _superusers)
           password: "{{HOMEPAGE_VAR_BESZEL_PASS}}"
           version: 2
     - Uptime Kuma:

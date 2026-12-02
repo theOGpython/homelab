@@ -49,6 +49,7 @@ services:
       - ./config:/app/config
       - /srv/data:/mnt/media:ro            # for the disk widgets
       - /srv/photos:/mnt/photos:ro
+      - ./images:/app/public/images:ro     # background and custom icons (restart after adding files)
     depends_on:
       - ts-homepage
     restart: unless-stopped
