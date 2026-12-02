@@ -4,7 +4,7 @@
 - Media calendar:
     - Coming up:
         icon: mdi-calendar-star
-        description: New episodes, movie releases and albums
+        description: Your calendar, new episodes, movies and albums
         widget:
           type: calendar
           view: agenda                 # a list of upcoming releases (monthly = month grid)
@@ -29,14 +29,14 @@
               service_name: Lidarr
               color: green
               baseUrl: https://arr.tailc33d1b.ts.net:8686
-            # Your own Google Calendar too: Google Calendar → Settings → (your calendar) →
-            # "Secret address in iCal format" → HOMEPAGE_VAR_GCAL_ICS in homepage.secret, then uncomment:
-            # - type: ical
-            #   url: "{{HOMEPAGE_VAR_GCAL_ICS}}"
-            #   name: Calendar
-            #   color: blue
-            #   params:
-            #     showName: false
+            # Your Google Calendar: Google Calendar → Settings → (your calendar) →
+            # "Secret address in iCal format" → HOMEPAGE_VAR_GCAL_ICS in homepage.secret
+            - type: ical
+              url: "{{HOMEPAGE_VAR_GCAL_ICS}}"
+              name: Google
+              color: blue
+              params:
+                showName: true         # shows "Google" next to your own events
 
 - Watch & Listen:
     - Jellyfin:
