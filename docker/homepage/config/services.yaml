@@ -276,6 +276,30 @@
         href: https://n8n.tailc33d1b.ts.net
         description: Automations
         siteMonitor: http://192.168.3.201:5678
+        # n8n's API (n8n → Settings → n8n API → Create an API key) → HOMEPAGE_VAR_N8N_KEY in homepage.secret
+        widgets:
+          - type: customapi
+            url: http://192.168.3.201:5678/api/v1/workflows?active=true&limit=250
+            headers:
+              X-N8N-API-KEY: "{{HOMEPAGE_VAR_N8N_KEY}}"
+            refreshInterval: 300000          # every 5 min
+            mappings:
+              - field: data
+                label: Active workflows
+                format: size
+          - type: customapi
+            url: http://192.168.3.201:5678/api/v1/executions?status=error&limit=250
+            headers:
+              X-N8N-API-KEY: "{{HOMEPAGE_VAR_N8N_KEY}}"
+            refreshInterval: 60000
+            mappings:
+              - field: data
+                label: Failed (14 days)      # n8n keeps run history for 14 days
+                format: size
+              - field: data.0.startedAt
+                label: Last failure
+                format: relativeDate
+                style: short
     - Map:
         icon: mdi-map-marker-radius
         href: https://map.tailc33d1b.ts.net
