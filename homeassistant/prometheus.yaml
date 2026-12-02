@@ -1,0 +1,12 @@
+# Home Assistant → Prometheus feed. Paste into configuration.yaml (top level),
+# then Developer tools → YAML → Check configuration → Restart.
+# Only the AX3S "total clients" sensor is shared, renamed to a stable metric name:
+#   homeassistant_router_clients
+prometheus:
+  namespace: homeassistant
+  filter:
+    include_entity_globs:
+      - sensor.*total_clients
+  component_config_glob:
+    sensor.*total_clients:
+      override_metric: router_clients
