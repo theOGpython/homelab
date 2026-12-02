@@ -128,6 +128,15 @@
           type: linkwarden
           url: http://192.168.3.201:3030
           key: "{{HOMEPAGE_VAR_LINKWARDEN_KEY}}"
+    - Syncthing:
+        icon: syncthing.svg
+        href: https://sync.tailc33d1b.ts.net
+        description: Folder sync between devices
+        siteMonitor: http://192.168.3.201:8384/rest/noauth/health
+        widget:
+          type: syncthing
+          url: http://192.168.3.201:8384
+          key: "{{HOMEPAGE_VAR_SYNCTHING_KEY}}"          # Syncthing → Actions → Settings → API Key
     - Drawing Club:
         icon: mdi-palette
         href: https://draw.tailc33d1b.ts.net
@@ -273,17 +282,17 @@
           username: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_ID}}"
           password: "{{HOMEPAGE_VAR_PROXMOX_TOKEN_SECRET}}"
           node: pve
-    - Pulse:
-        icon: mdi-heart-pulse
-        href: https://pulse.tailc33d1b.ts.net
-        description: Proxmox & Docker monitoring
-        siteMonitor: http://192.168.3.201:7655
+    - Beszel:
+        icon: beszel.svg
+        href: https://beszel.tailc33d1b.ts.net
+        description: Server & Docker monitoring
+        siteMonitor: http://192.168.3.201:8090
         widget:
-          type: pulse
-          url: http://192.168.3.201:7655
-          key: "{{HOMEPAGE_VAR_PULSE_KEY}}"     # Pulse API token with only the monitoring:read scope
-          version: 2                           # required for Pulse v6
-          fields: ["nodes", "vms", "lxcs"]
+          type: beszel
+          url: http://192.168.3.201:8090
+          username: "{{HOMEPAGE_VAR_BESZEL_USER}}"      # a read-only Beszel user
+          password: "{{HOMEPAGE_VAR_BESZEL_PASS}}"
+          version: 2
     - Uptime Kuma:
         icon: uptime-kuma.svg
         href: https://status.tailc33d1b.ts.net
