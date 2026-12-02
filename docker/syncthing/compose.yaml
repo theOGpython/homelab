@@ -1,0 +1,57 @@
+# =============================================================================
+# Syncthing: private, peer-to-peer folder sync between your devices and the server.
+# Web UI: https://sync.<tailnet>.ts.net · LAN :8384
+# Synced folders live on the media disk under /srv/data/sync (/sync inside the container).
+# Devices on Tailscale can sync from anywhere via tcp://sync.<tailnet>.ts.net:22000.
+#
+# Upstream: github.com/syncthing/syncthing (MPL-2.0)
+# Usage: bash setup-env.sh && docker compose up -d   (then set a GUI password on first visit)
+# =============================================================================
+
+name: syncthing
+
+services:
+
+  ts-sync:
+    image: tailscale/tailscale:stable
+    hostname: sync
+    container_name: ts-sync
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: sync
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ${CONFIG_ROOT}/tailscale/sync:/var/lib/tailscale
+      - ./tailscale/sync.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 8384:8384                      # web UI (LAN)
+      - 22000:22000/tcp                # sync (LAN)
+      - 22000:22000/udp                # sync over QUIC (LAN)
+      - 21027:21027/udp                # local discovery
+    restart: unless-stopped
+
+  syncthing:
+    image: syncthing/syncthing:${SYNCTHING_TAG:-2.1.7}
+    container_name: syncthing
+    network_mode: "service:ts-sync"
+    environment:
+      PUID: 1000
+      PGID: 1000
+      TZ: Africa/Lagos
+      STGUIADDRESS: 0.0.0.0:8384
+    volumes:
+      - ${CONFIG_ROOT}/syncthing:/var/syncthing      # config, keys and database
+      - ${DATA_ROOT}/sync:/sync                       # synced folders
+    healthcheck:
+      test: curl -fkLsS -m 2 127.0.0.1:8384/rest/noauth/health | grep -o --color=never OK || exit 1
+      interval: 1m
+      timeout: 10s
+      retries: 3
+    depends_on: [ts-sync]
+    restart: unless-stopped

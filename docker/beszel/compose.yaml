@@ -1,0 +1,86 @@
+# =============================================================================
+# Beszel: lightweight monitoring (hub + agents) with history and alerts. Replaces Pulse.
+# Hub: https://beszel.<tailnet>.ts.net · LAN :8090
+# Agent here monitors CT 201 (Docker containers, disks) through a READ-ONLY Docker socket proxy.
+# A second agent (binary) on the Proxmox host covers the whole server: see README.
+#
+# Upstream: github.com/henrygd/beszel (MIT)
+# Usage: bash setup-env.sh && docker compose up -d hub ts-beszel  → add system in the hub →
+#        put KEY + TOKEN in .env → docker compose up -d
+# =============================================================================
+
+name: beszel
+
+services:
+
+  ts-beszel:
+    image: tailscale/tailscale:stable
+    hostname: beszel
+    container_name: ts-beszel
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: beszel
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ${CONFIG_ROOT}/tailscale/beszel:/var/lib/tailscale
+      - ./tailscale/beszel.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 8090:8090                      # LAN: dashboard + agent connections
+    restart: unless-stopped
+
+  hub:
+    image: henrygd/beszel:${BESZEL_TAG:-0.21.2}
+    container_name: beszel
+    network_mode: "service:ts-beszel"
+    environment:
+      TZ: Africa/Lagos
+    volumes:
+      - ${CONFIG_ROOT}/beszel/data:/beszel_data
+    healthcheck:
+      test: ["CMD", "/beszel", "health", "--url", "http://localhost:8090"]
+      interval: 120s
+      start_period: 10s
+      timeout: 5s
+    depends_on: [ts-beszel]
+    restart: unless-stopped
+
+  # Read-only window onto Docker: the agent can list containers and read stats, nothing else.
+  docker-proxy:
+    image: lscr.io/linuxserver/socket-proxy:latest
+    container_name: beszel-docker-proxy
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      INFO: 1
+      POST: 0                          # no create / start / stop / delete
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - 127.0.0.1:2375:2375            # only reachable from this machine
+    read_only: true
+    tmpfs:
+      - /run
+    restart: unless-stopped
+
+  agent:
+    image: henrygd/beszel-agent:${BESZEL_TAG:-0.21.2}
+    container_name: beszel-agent
+    network_mode: host
+    environment:
+      LISTEN: 45876
+      HUB_URL: http://192.168.3.201:8090
+      KEY: ${BESZEL_KEY:-}
+      TOKEN: ${BESZEL_TOKEN:-}
+      DOCKER_HOST: tcp://127.0.0.1:2375
+    volumes:
+      - ${CONFIG_ROOT}/beszel/agent:/var/lib/beszel-agent
+      - /srv/data/.beszel:/extra-filesystems/media:ro      # media disk usage
+      - /srv/photos/.beszel:/extra-filesystems/photos:ro   # photos disk usage
+    depends_on: [docker-proxy]
+    restart: unless-stopped
