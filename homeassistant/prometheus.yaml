@@ -1,12 +1,13 @@
 # Home Assistant → Prometheus feed. Paste into configuration.yaml (top level),
 # then Developer tools → YAML → Check configuration → Restart.
-# Only the AX3S "total clients" sensor is shared, renamed to a stable metric name:
-#   homeassistant_router_clients
+# Shares the AX3S "total clients" sensor (as homeassistant_router_clients) and each
+# tracked device (homeassistant_device_tracker_state{friendly_name=...}). Nothing else.
 prometheus:
   namespace: homeassistant
   filter:
     include_entity_globs:
       - sensor.*total_clients
+      - device_tracker.*        # one per device: 1 = connected, 0 = away (names come with it)
   component_config_glob:
     sensor.*total_clients:
       override_metric: router_clients
