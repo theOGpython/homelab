@@ -1,0 +1,57 @@
+# =============================================================================
+# Open WebUI: private ChatGPT-style chat, at https://ai.<tailnet>.ts.net
+# The AI models run on the Mac mini (Ollama, 192.168.3.52:11434); this
+# container is only the web app, so it stays light on the OptiPlex.
+#
+# Usage (inside the "docker" LXC):
+#   bash setup-env.sh && docker compose up -d
+# =============================================================================
+
+name: open-webui
+
+services:
+
+  ts-ai:
+    image: tailscale/tailscale:stable
+    hostname: ai
+    container_name: ts-ai
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: ai
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ${CONFIG_ROOT}/tailscale/ai:/var/lib/tailscale
+      - ./tailscale/ai.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 3060:8080                       # LAN access
+    restart: unless-stopped
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    network_mode: "service:ts-ai"
+    environment:
+      WEBUI_URL: https://ai.tailc33d1b.ts.net
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}       # keeps you logged in across restarts
+      OLLAMA_BASE_URL: http://192.168.3.52:11434  # Mac mini
+      ENABLE_OPENAI_API: "false"
+      DEFAULT_USER_ROLE: pending                  # first account = admin; others wait for your approval
+      # Document search (RAG): let the Mac do the embeddings instead of the OptiPlex CPU
+      RAG_EMBEDDING_ENGINE: ollama
+      RAG_EMBEDDING_MODEL: nomic-embed-text
+      RAG_OLLAMA_BASE_URL: http://192.168.3.52:11434
+      ANONYMIZED_TELEMETRY: "false"
+      DO_NOT_TRACK: "true"
+      SCARF_NO_ANALYTICS: "true"
+      TZ: ${TZ}
+    volumes:
+      - ${CONFIG_ROOT}/open-webui:/app/backend/data   # chats, users, settings
+    depends_on:
+      - ts-ai
+    restart: unless-stopped
