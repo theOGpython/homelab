@@ -184,6 +184,21 @@
         href: https://vault.tailc33d1b.ts.net
         description: Passwords
         siteMonitor: http://192.168.3.201:8092/alive
+    - AI Chat:
+        icon: open-webui.svg
+        href: https://ai.tailc33d1b.ts.net
+        description: Private AI (Mac mini)
+        siteMonitor: http://192.168.3.201:3060/health
+        widget:
+          type: customapi
+          url: http://192.168.3.52:11434/api/ps          # models loaded on the Mac right now
+          refreshInterval: 60000
+          mappings:
+            - field: models
+              label: Loaded models
+              format: size
+            - field: models.0.name
+              label: Active
 
 - Downloads:
     - Sonarr:
