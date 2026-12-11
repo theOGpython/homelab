@@ -1,0 +1,54 @@
+# =============================================================================
+# Vaultwarden: self-hosted password manager (works with the official Bitwarden
+# apps and browser extensions), at https://vault.<tailnet>.ts.net
+#
+# Only reachable on the tailnet, over HTTPS (Bitwarden apps and the web vault
+# need HTTPS). The LAN port is for health checks, not for logging in.
+#
+# Usage (inside the "docker" LXC):
+#   bash setup-env.sh && docker compose up -d
+# =============================================================================
+
+name: vaultwarden
+
+services:
+
+  ts-vault:
+    image: tailscale/tailscale:stable
+    hostname: vault
+    container_name: ts-vault
+    environment:
+      TS_AUTHKEY: ${TS_AUTHKEY}
+      TS_HOSTNAME: vault
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ${CONFIG_ROOT}/tailscale/vault:/var/lib/tailscale
+      - ./tailscale/vault.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    ports:
+      - 8092:80                         # LAN: health checks only (/alive). Log in via the https address.
+    restart: unless-stopped
+
+  vaultwarden:
+    image: vaultwarden/server:latest
+    container_name: vaultwarden
+    network_mode: "service:ts-vault"
+    environment:
+      DOMAIN: https://vault.tailc33d1b.ts.net
+      SIGNUPS_ALLOWED: ${SIGNUPS_ALLOWED}   # true only while creating your accounts (see README)
+      INVITATIONS_ALLOWED: "true"           # admin page can invite family members later
+      ADMIN_TOKEN: ${ADMIN_TOKEN}           # argon2 hash; log in to /admin with the plain password
+      SHOW_PASSWORD_HINT: "false"
+      PASSWORD_HINTS_ALLOWED: "false"
+      LOG_LEVEL: warn
+      TZ: ${TZ}
+    volumes:
+      - ${CONFIG_ROOT}/vaultwarden:/data   # database, attachments, keys (backed up by backup.sh)
+    depends_on:
+      - ts-vault
+    restart: unless-stopped
