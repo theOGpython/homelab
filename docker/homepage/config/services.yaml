@@ -179,6 +179,11 @@
         href: https://draw.tailc33d1b.ts.net
         description: Animals & everyday things
         siteMonitor: http://192.168.3.201:8097/healthz
+    - Vaultwarden:
+        icon: vaultwarden.svg
+        href: https://vault.tailc33d1b.ts.net
+        description: Passwords
+        siteMonitor: http://192.168.3.201:8092/alive
 
 - Downloads:
     - Sonarr:
