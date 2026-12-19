@@ -1,0 +1,57 @@
+{
+  "name": "National grid alerts (NISO, with home power)",
+  "nodes": [
+    {
+      "id": "ebab62c0-61e5-45bf-9876-db4709559e39",
+      "name": "Every 10 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "55a39299-f912-4174-a05b-173c40e94bda",
+      "name": "Check national grid",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const TOKEN = $env.HOMELAB_TELEGRAM_BOT_TOKEN, CHAT = String($env.HOMELAB_TELEGRAM_CHAT_ID || '');\nconst LAN = 'http://192.168.3.201';\nconst helpers = this.helpers;\nconst s = $getWorkflowStaticData('global');\nconst say = (text) => helpers.httpRequest({ method: 'POST', url: `https://api.telegram.org/bot${TOKEN}/sendMessage`, body: { chat_id: CHAT, text, disable_web_page_preview: true }, json: true, timeout: 15000 });\nconst get = (url) => helpers.httpRequest({ url, json: true, timeout: 10000 });\nconst safe = async (fn) => { try { return await fn(); } catch (e) { return null; } };\nconst hm = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m % 60} min`; };\nconst dur = (ms) => hm(ms / 3600e3);\nconst mw = (x) => `${Math.round(x).toLocaleString('en-NG')} MW`;\n\n// National grid alerts from NISO's hourly generation data (niggrid-exporter), with home power context.\n// A low reading must be seen on 2 checks in a row, at least 25 min after its hour, because an\n// hour's table can fill in gradually after it's first published.\nconst COLLAPSE_MW = 1000;     // below this, the grid has effectively collapsed\nconst DROP = 0.6;             // disturbance: generation below 60% of the previous hour\nconst NORMAL_MW = 2500;       // back to normal at or above this (or 80% of the level before the event)\nconst g = await get(`${LAN}:9880/json`);\nif (!g.ok || g.total_mw == null) return [];\nconst now = Date.now();\nconst age = now / 1000 - g.timestamp;\nconst fresh = age >= 25 * 60;\n\nlet condition = 'normal';\nif (g.total_mw < COLLAPSE_MW) condition = 'collapse';\nelse if (g.previous_total_mw && g.total_mw < DROP * g.previous_total_mw) condition = 'disturbance';\nelse if (s.level && s.level !== 'normal' && g.total_mw < (s.before ? Math.min(NORMAL_MW, 0.8 * s.before) : NORMAL_MW))\n  condition = s.level === 'collapse' ? 'recovering' : s.level;   // not back to normal yet\n\n// confirmation: same condition on consecutive checks (fresh enough)\nif (condition === s.pending && fresh) s.seen = (s.seen || 0) + 1; else { s.pending = condition; s.seen = fresh ? 1 : 0; }\nconst confirmed = s.seen >= 2;\n\ns.level = s.level || 'normal';\nif (!confirmed) return [];\n\nconst home = await safe(() => get(`${LAN}:9878/json`));\nlet homeLine = '';\nif (home && home.bat_soc !== undefined) {\n  const soc = Math.round(home.bat_soc);\n  const runtime = home.night_runtime_hours ? `, about ${hm(home.night_runtime_hours)} at the current load without solar` : '';\n  homeLine = home.grid_present >= 1\n    ? `\\n🏠 You still have grid power. Battery ${soc}%: charge phones and laptops now, and run the washing machine or iron while you can.`\n    : `\\n🏠 Your power is off. Battery ${soc}%${runtime}. Go easy on heavy appliances.`;\n}\n\nconst at = `(${g.hour})`;\nconst out = [];\nif ((condition === 'collapse') && s.level !== 'collapse') {\n  s.before = s.level === 'normal' ? (g.previous_total_mw || s.lastNormal) : s.before;\n  s.since = s.level === 'normal' ? now : s.since;\n  out.push(`🔴 National grid collapse ${at}: generation is down to ${mw(g.total_mw)}` +\n    (s.before ? ` from ${mw(s.before)}` : '') + `, with ${g.stations_generating} power station${g.stations_generating === 1 ? '' : 's'} running.` +\n    `\\nExpect a long blackout: restoring the grid usually takes hours.` + homeLine);\n  s.level = 'collapse';\n} else if (condition === 'disturbance' && s.level === 'normal') {\n  s.before = g.previous_total_mw; s.since = now;\n  out.push(`🟠 National grid disturbance ${at}: generation fell to ${mw(g.total_mw)} from ${mw(g.previous_total_mw)}.` +\n    `\\nSome areas will lose supply; it may get worse.` + homeLine);\n  s.level = 'disturbance';\n} else if (condition === 'normal' && s.level !== 'normal') {\n  out.push(`✅ National grid recovering ${at}: generation back to ${mw(g.total_mw)}` +\n    (s.since ? ` after ${dur(now - s.since)}` : '') + `. Your DisCo should restore supply soon if it hasn't already.`);\n  s.level = 'normal'; s.since = null;\n}\nif (s.level === 'normal' && condition === 'normal') s.lastNormal = g.total_mw;\n\nfor (const text of out) await say(text);\nreturn [];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Every 10 minutes": {
+      "main": [
+        [
+          {
+            "node": "Check national grid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Lagos",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}

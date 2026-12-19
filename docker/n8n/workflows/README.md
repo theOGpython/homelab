@@ -8,6 +8,7 @@ and read service API keys from `docker/homepage/homepage.secret`. No keys live i
 | `home-bot-telegram.json` | every 15 s | the bot (requests, subs, PDFs, **/todo**, delete & trim, status, power) + SSH key for trim |
 | `home-power-telegram.json` | minute / hourly / 9pm | grid & battery alerts, hourly status, daily summary |
 | `power-advice.json` | every 2 min | solar-surplus tips, grid-off low battery, heavy load, **5pm grid-off warning** |
+| `national-grid-alerts.json` | every 10 min | national grid collapse / disturbance / recovery (NISO data via `niggrid-exporter`), with your battery status |
 | `morning-briefing.json` | 7am | **Google Calendar** credential |
 | `weekly-maintenance.json` | Sunday 6pm | `GITHUB_TOKEN` (release watch, to-dos) |
 | `stalled-downloads.json` | hourly | nothing extra |
