@@ -1,6 +1,6 @@
 # 🏠 Homelab
 
-A single quiet Proxmox server running media, photos, files, home automation, solar/battery monitoring and automations, all reachable privately from anywhere over Tailscale.
+A single lowkey Proxmox server running media, photos, files, home automation, solar/battery monitoring and automations, all reachable privately from anywhere over Tailscale.
 
 This repo is the **recipe**: compose files, configs, scripts and notes. It is *not* a data backup, and it never contains secrets.
 
