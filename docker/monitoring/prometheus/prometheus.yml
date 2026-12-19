@@ -26,3 +26,9 @@ scrape_configs:
     scrape_interval: 30s
     static_configs:
       - targets: ["router-devices-exporter:9879"]
+
+  # National grid generation (NISO, niggrid.org): hourly data, polled every 10 min by the exporter
+  - job_name: niggrid
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["niggrid-exporter:9880"]
