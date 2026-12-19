@@ -68,6 +68,14 @@ Home Assistant's **Huawei Mesh Router** integration (HACS) reads the AX3S. Two f
 Both use the long-lived HA token in `prometheus/ha-token` (gitignored, `chmod 644`, one line).
 Shown on the **Home Internet** dashboard: online now, peak today, who was online, speed per device.
 
+## National grid (NISO)
+
+`niggrid-exporter` reads the hourly generation table on niggrid.org (Nigerian Independent System
+Operator) every 10 minutes: `niggrid_generation_mw` (total), `niggrid_generation_previous_hour_mw`,
+`niggrid_station_mw{station,source}`, `niggrid_up`. Summary JSON on `:9880/json` for n8n.
+The **National grid alerts** workflow messages on collapse (< 1,000 MW), disturbance (< 60% of the
+previous hour) and recovery; the "Grid is OFF" alert says whether the national grid is the cause.
+
 ## Felicity inverter (local)
 
 `felicity-exporter` reads the inverter every 15 s through its WiFi dongle's **local** TCP/JSON

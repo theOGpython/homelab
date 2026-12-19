@@ -5,6 +5,7 @@
 #                 internet data used) and exposes metrics on :9877
 #   felicity-exporter  reads the inverter locally (TCP/JSON, port 53970) every 15s
 #   router-devices-exporter  per-device Wi-Fi speeds from Home Assistant (AX3S)
+#   niggrid-exporter  national grid generation from niggrid.org (NISO), hourly
 #   prometheus    stores the history (2 years by default)
 #   grafana       dashboards, at https://grafana.<tailnet>.ts.net
 #   uptime-kuma   service up/down checks + Telegram alerts, at https://status.<tailnet>.ts.net
@@ -56,6 +57,17 @@ services:
       - felicity-state:/state            # running energy totals survive restarts
     ports:
       - 9878:9878                        # LAN: /json for Home Assistant
+    restart: unless-stopped
+
+  niggrid-exporter:
+    build: ./niggrid-exporter
+    image: local/niggrid-exporter:1.0
+    container_name: niggrid-exporter
+    environment:
+      POLL_SECONDS: 600                  # site publishes hourly; check every 10 min
+      TZ: ${TZ}
+    ports:
+      - 9880:9880                        # LAN: /json for n8n grid alerts
     restart: unless-stopped
 
   router-devices-exporter:
