@@ -1415,7 +1415,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -1518,7 +1518,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -1621,7 +1621,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -1648,7 +1648,7 @@
     {
       "id": 29,
       "type": "row",
-      "title": "\u26a1 Live detail",
+      "title": "⚡ Live detail",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -2183,7 +2183,7 @@
     {
       "id": 40,
       "type": "row",
-      "title": "\ud83d\udcca Energy accounting",
+      "title": "📊 Energy accounting",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -2502,7 +2502,7 @@
     {
       "id": 47,
       "type": "row",
-      "title": "\ud83d\udd0b Battery health",
+      "title": "🔋 Battery health",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -3073,7 +3073,7 @@
     {
       "id": 56,
       "type": "row",
-      "title": "\ud83d\udcb0 Financials",
+      "title": "💰 Financials",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -3110,7 +3110,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -3162,7 +3162,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -3213,7 +3213,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -3265,7 +3265,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "color": {
             "mode": "fixed",
@@ -3350,7 +3350,7 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "description": "Share of the \u20a63m system cost covered by solar savings since tracking began, at the grid tariff."
+      "description": "Share of the ₦3m system cost covered by solar savings since tracking began, at the grid tariff."
     },
     {
       "id": 62,
@@ -3484,7 +3484,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "prefix:\u20a6",
+          "unit": "prefix:₦",
           "decimals": 0,
           "min": 0,
           "color": {
@@ -3510,7 +3510,7 @@
       "id": 64,
       "type": "bargauge",
       "title": "Payback period, by what it replaces",
-      "description": "Years for solar savings to cover the \u20a63m system cost, for each supply mix.",
+      "description": "Years for solar savings to cover the ₦3m system cost, for each supply mix.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -3600,7 +3600,7 @@
     {
       "id": 65,
       "type": "row",
-      "title": "\ud83c\udf24 Forecast & environment",
+      "title": "🌤 Forecast & environment",
       "collapsed": false,
       "gridPos": {
         "x": 0,
@@ -3659,7 +3659,7 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "description": "Forecast.Solar estimate for 2.2 kWp (south, 10\u00b0 tilt assumed)."
+      "description": "Forecast.Solar estimate for 2.2 kWp (south, 10° tilt assumed)."
     },
     {
       "id": 67,
@@ -3979,6 +3979,298 @@
         "graphMode": "none",
         "textMode": "value",
         "justifyMode": "center"
+      }
+    },
+    {
+      "id": 73,
+      "type": "row",
+      "title": "🇳🇬 National grid (NISO)",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 74,
+      "type": "stat",
+      "title": "National generation",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 104,
+        "w": 5,
+        "h": 7
+      },
+      "description": "Latest hourly figure published by NISO on niggrid.org. Under 1,000 MW means the grid has collapsed.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "niggrid_generation_mw",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "megwatt",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1000
+              },
+              {
+                "color": "green",
+                "value": 2500
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "id": 75,
+      "type": "stat",
+      "title": "Power stations running",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 111,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "niggrid_stations_generating",
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none",
+        "graphMode": "none"
+      }
+    },
+    {
+      "id": 76,
+      "type": "timeseries",
+      "title": "National generation vs my grid supply",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 104,
+        "w": 19,
+        "h": 12
+      },
+      "description": "NISO's hourly national generation (left axis) with the times grid power was on at home (shaded). Shows whether outages at home matched national collapses.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "niggrid_generation_mw",
+          "legendFormat": "National generation (MW)"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "max_over_time(felicity_grid_present[5m])",
+          "legendFormat": "Grid on at home"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": true
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "National generation (MW)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "megwatt"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              },
+              {
+                "id": "custom.thresholdsStyle",
+                "value": {
+                  "mode": "dashed"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "transparent",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1000
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Grid on at home"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 25
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": ""
+              },
+              {
+                "id": "custom.axisSoftMax",
+                "value": 1
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "Off"
+                      },
+                      "1": {
+                        "text": "On"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
       }
     }
   ]
