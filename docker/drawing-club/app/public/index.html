@@ -103,7 +103,19 @@
   .guide .dot { fill: var(--pencil); stroke: none; }
 
   /* ---------- lesson ---------- */
-  .lesson { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  /* left: the lesson picture with its steps underneath; right: a pad to draw along */
+  .lesson {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.75rem; align-items: start;
+    --box: min(100%, calc(100vh - 330px));
+  }
+  .lesson-left, .pad { display: flex; flex-direction: column; gap: 1.1rem; align-items: center; min-width: 0; }
+  .lesson .stage, .lesson .canvas-box { width: var(--box); margin: 0; }
+  .lesson .coach { width: var(--box); }
+  .lesson .say { min-height: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+  .lesson .tools { margin: 0; width: var(--box); }
+  .pad-head { width: var(--box); display: flex; align-items: center; gap: .75rem; min-height: 3rem; }
+  .pad-head .step-count { font-size: 1.5rem; font-weight: 800; }
+  .pad-head h3 { margin: 0; font-size: 1.5rem; font-weight: 800; }
   .stage {
     background: var(--paper); border: 4px solid var(--ink); border-radius: 30px; box-shadow: 7px 7px 0 var(--ink);
     aspect-ratio: 1; display: grid; place-items: center; padding: 4%;
@@ -165,7 +177,7 @@
   }
 
   @media (max-width: 760px) {
-    .lesson { grid-template-columns: 1fr; }
+    .lesson { grid-template-columns: 1fr; --box: 100%; }
     .say { min-height: 0; }
     .bar h2 { font-size: 1.6rem; }
   }
@@ -196,18 +208,28 @@
     <h2 id="lesson-name"></h2>
   </div>
   <div class="lesson">
+   <div class="lesson-left">
+    <div class="pad-head"><p class="step-count" id="step-count"></p></div>
     <div class="stage"><svg id="lesson-art" class="art" viewBox="0 0 300 300" role="img"></svg></div>
     <div class="coach">
-      <p class="step-count" id="step-count"></p>
       <p class="say" id="step-say" aria-live="polite"></p>
       <div class="dots" id="step-dots" aria-hidden="true"></div>
       <div class="nav">
         <button class="big" id="prev">Back</button>
         <button class="big go" id="next">Next step</button>
       </div>
-      <button class="big draw-it" id="to-draw">Draw it myself</button>
+      <button class="big draw-it" id="to-draw">Draw it bigger</button>
       <p class="idea hidden" id="idea"></p>
     </div>
+   </div>
+   <div class="pad" id="lesson-pad">
+     <div class="pad-head">
+       <h3>Your turn</h3>
+       <span class="spacer"></span>
+       <button class="chip save" id="lesson-save">Save</button>
+     </div>
+     <!-- the drawing canvas and crayons are moved in here while a lesson is open -->
+   </div>
   </div>
 </main>
 
@@ -220,6 +242,7 @@
     <button class="chip tool" id="guide-toggle" aria-pressed="true">Guide</button>
     <button class="chip save" id="save">Save</button>
   </div>
+  <div id="draw-pad">
   <div class="canvas-box" id="canvas-box">
     <svg id="guide" class="guide" viewBox="0 0 300 300" aria-hidden="true"></svg>
     <canvas id="canvas" aria-label="Drawing area"></canvas>
@@ -230,6 +253,7 @@
     <button class="chip tool" id="eraser" aria-pressed="false">Eraser</button>
     <button class="chip" id="undo">Undo</button>
     <button class="chip" id="clear">Start over</button>
+  </div>
   </div>
 </main>
 
@@ -603,6 +627,26 @@ $('prev').onclick = () => { if (lesson.step > 0) { lesson.step--; renderLesson()
 $('next').onclick = () => { if (lesson.step < lesson.animal.steps.length - 1) { lesson.step++; renderLesson(); } };
 $('to-draw').onclick = () => { location.hash = `#/draw/${lesson.animal.id}`; };
 
+/* The same canvas + crayons are used in the lesson (right-hand pad) and the big drawing page.
+   Moving them keeps one drawing: start it next to the steps, finish it big, or the other way round. */
+function placePad(where) {
+  const host = where === 'lesson' ? $('lesson-pad') : $('draw-pad');
+  host.append($('canvas-box'), $('tools'));
+  requestAnimationFrame(resizeCanvas);
+}
+function startDrawing(id) {           // new drawing only when switching to a different lesson
+  if (id !== drawingAnimal) { strokes = []; drawingAnimal = id; }
+  renderTools();
+}
+function openLesson(id) {
+  lesson = { animal: BY_ID[id], step: 0 };
+  renderLesson();
+  startDrawing(id);
+  $('guide').classList.add('hidden');  // the left box is the guide here
+  show('lesson');
+  placePad('lesson');
+}
+
 /* ---------------- drawing ---------------- */
 const CRAYONS = ['#26324A', '#FF6B1A', '#F0507D', '#FFC531', '#22A866', '#2F8FEA', '#8E5BD8', '#8B5A2B'];
 const SIZES = [6, 12, 22];
@@ -665,7 +709,9 @@ canvas.addEventListener('pointermove', e => {
 const endStroke = () => { current = null; };
 canvas.addEventListener('pointerup', endStroke);
 canvas.addEventListener('pointercancel', endStroke);
-window.addEventListener('resize', () => { if (!$('draw').classList.contains('hidden')) resizeCanvas(); });
+window.addEventListener('resize', () => {
+  if (!$('draw').classList.contains('hidden') || !$('lesson').classList.contains('hidden')) resizeCanvas();
+});
 
 function renderTools() {
   $('crayons').innerHTML = CRAYONS.map(c =>
@@ -689,20 +735,18 @@ $('guide-toggle').onclick = () => {
 $('draw-back').onclick = () => { history.length > 1 ? history.back() : (location.hash = '#/'); };
 
 function renderDraw(id) {
-  drawingAnimal = BY_ID[id] ? id : 'free';
+  startDrawing(BY_ID[id] ? id : 'free');
   const animal = BY_ID[drawingAnimal];
   $('draw-name').textContent = animal ? `Draw ${withArticle(animal.name)}` : 'Free drawing';
   $('guide').innerHTML = animal ? artMarkup(animal) : '';
   $('guide-toggle').classList.toggle('hidden', !animal);
   $('guide-toggle').setAttribute('aria-pressed', 'true');
   $('guide').classList.toggle('hidden', !animal);
-  strokes = [];
-  renderTools();
   show('draw');
-  requestAnimationFrame(resizeCanvas);
+  placePad('draw');
 }
 
-$('save').onclick = async () => {
+async function saveDrawing(btn) {
   if (!strokes.length) { toast('Draw something first!'); return; }
   const px = 1024;
   const layer = document.createElement('canvas');
@@ -714,7 +758,7 @@ $('save').onclick = async () => {
   o.fillStyle = '#FFFFFF';
   o.fillRect(0, 0, px, px);
   o.drawImage(layer, 0, 0);
-  $('save').disabled = true;
+  btn.disabled = true;
   try {
     const res = await fetch('/api/drawings', {
       method: 'POST',
@@ -726,9 +770,11 @@ $('save').onclick = async () => {
   } catch (err) {
     toast(`Couldn't save: ${err.message}. Check the server is running.`);
   } finally {
-    $('save').disabled = false;
+    btn.disabled = false;
   }
-};
+}
+$('save').onclick = () => saveDrawing($('save'));
+$('lesson-save').onclick = () => saveDrawing($('lesson-save'));
 
 /* ---------------- gallery ---------------- */
 async function renderGallery() {
@@ -769,7 +815,7 @@ $('viewer').onclick = () => $('viewer').close();
 /* ---------------- router ---------------- */
 function route() {
   const [, view, id] = (location.hash || '#/').split('/');
-  if (view === 'learn' && BY_ID[id]) { lesson = { animal: BY_ID[id], step: 0 }; renderLesson(); show('lesson'); }
+  if (view === 'learn' && BY_ID[id]) openLesson(id);
   else if (view === 'draw') renderDraw(id);
   else if (view === 'gallery') renderGallery();
   else if (view === 'things') renderHome('things');
