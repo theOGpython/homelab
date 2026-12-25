@@ -68,6 +68,17 @@ Home Assistant's **Huawei Mesh Router** integration (HACS) reads the AX3S. Two f
 Both use the long-lived HA token in `prometheus/ha-token` (gitignored, `chmod 644`, one line).
 Shown on the **Home Internet** dashboard: online now, peak today, who was online, speed per device.
 
+## Server health (storage, disks, containers)
+
+**Server health** dashboard: SSD pool fill and "full in N days", the USB drive's usage, SMART health and
+temperature for both drives, and CPU / memory / restarts per Docker container.
+
+- `pve-exporter`: Proxmox API with a read-only token (`prometheus@pve!grafana`, role PVEAuditor) in
+  `prometheus/pve-token` (gitignored). Pool = storage `local-lvm`; USB drive = storage `usb-backups`.
+- `smartctl_exporter`: runs **on the Proxmox host** (container 201 can't see the disks), port 9633.
+  Install/upgrade: `bash /opt/homelab/scripts/install-smartctl-exporter.sh` on the host. Skips sleeping drives.
+- `cadvisor`: per-container CPU and memory (only cpu, memory, network, OOM metrics enabled).
+
 ## National grid (NISO)
 
 `niggrid-exporter` reads the hourly generation table on niggrid.org (Nigerian Independent System

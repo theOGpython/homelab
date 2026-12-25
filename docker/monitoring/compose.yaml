@@ -6,6 +6,8 @@
 #   felicity-exporter  reads the inverter locally (TCP/JSON, port 53970) every 15s
 #   router-devices-exporter  per-device Wi-Fi speeds from Home Assistant (AX3S)
 #   niggrid-exporter  national grid generation from niggrid.org (NISO), hourly
+#   pve-exporter  Proxmox storage pool, disks and guests (read-only token)
+#   cadvisor  CPU / memory per Docker container
 #   prometheus    stores the history (2 years by default)
 #   grafana       dashboards, at https://grafana.<tailnet>.ts.net
 #   uptime-kuma   service up/down checks + Telegram alerts, at https://status.<tailnet>.ts.net
@@ -79,6 +81,35 @@ services:
       TZ: ${TZ}
     volumes:
       - ./prometheus/ha-token:/run/ha-token:ro            # same HA token Prometheus uses
+    restart: unless-stopped
+
+  pve-exporter:
+    image: prompve/prometheus-pve-exporter:3
+    container_name: pve-exporter
+    init: true
+    environment:
+      PVE_USER: prometheus@pve
+      PVE_TOKEN_NAME: grafana
+      PVE_TOKEN_VALUE_FILE: /run/pve-token     # read-only (PVEAuditor) token, see README
+      PVE_VERIFY_SSL: "false"                  # Proxmox's own self-signed certificate
+    volumes:
+      - ./prometheus/pve-token:/run/pve-token:ro    # gitignored
+    restart: unless-stopped
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    container_name: cadvisor
+    privileged: true                           # needs to read cgroups for every container
+    command:
+      - --docker_only=true
+      - --housekeeping_interval=30s
+      - --store_container_labels=false
+      - --enable_metrics=cpu,memory,network,oom_event   # only what the dashboard uses (keeps it light)
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
     restart: unless-stopped
 
   prometheus:
